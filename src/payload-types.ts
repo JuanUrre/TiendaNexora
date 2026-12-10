@@ -160,6 +160,10 @@ export interface Config {
     media: Media;
     folders: Folder;
     tags: Tag;
+    categories: Category;
+    products: Product;
+    orders: Order;
+    'service-requests': ServiceRequest;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -172,6 +176,10 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    'service-requests': ServiceRequestsSelect<false> | ServiceRequestsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -327,6 +335,154 @@ export interface Tag {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  _order?: string | null;
+  name: string;
+  slug: string;
+  description?: string | null;
+  image?: (string | null) | Media;
+  featured?: boolean | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: string;
+  _order?: string | null;
+  name: string;
+  slug: string;
+  sku: string;
+  category: string | Category;
+  brand?: string | null;
+  tagline?: string | null;
+  description: string;
+  price: number;
+  previousPrice?: number | null;
+  availability: 'available' | 'low-stock' | 'coming-soon' | 'out-of-stock';
+  stock?: number | null;
+  featured?: boolean | null;
+  visualTheme?: ('light' | 'dark' | 'blue') | null;
+  mainImage: string | Media;
+  gallery?: (string | Media)[] | null;
+  colors?:
+    | {
+        name: string;
+        hex: string;
+        id?: string | null;
+      }[]
+    | null;
+  models?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  highlights?:
+    | {
+        title: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  specifications?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  warrantyNote?: string | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: string;
+  orderNumber?: string | null;
+  customerName: string;
+  email: string;
+  phone: string;
+  address: string;
+  items: {
+    product: string | Product;
+    quantity: number;
+    unitPrice: number;
+    id?: string | null;
+  }[];
+  subtotal: number;
+  shipping?: number | null;
+  total: number;
+  paymentMethod: 'WhatsApp' | 'Wompi (próximamente)' | 'Pago contra entrega';
+  status?: ('pending' | 'confirmed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled') | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "service-requests".
+ */
+export interface ServiceRequest {
+  id: string;
+  requestNumber?: string | null;
+  fullName: string;
+  phone: string;
+  email: string;
+  deviceType: string;
+  brandModel?: string | null;
+  service: string;
+  problemDescription: string;
+  attentionMode: 'En tienda' | 'A domicilio' | 'Soporte remoto';
+  preferredDate?: string | null;
+  attachments?: (string | Media)[] | null;
+  status: 'received' | 'diagnosis' | 'approval' | 'repair' | 'ready' | 'completed';
+  internalNotes?: string | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -364,6 +520,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tags';
         value: string | Tag;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: string | Order;
+      } | null)
+    | ({
+        relationTo: 'service-requests';
+        value: string | ServiceRequest;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -513,6 +685,128 @@ export interface TagsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  description?: T;
+  image?: T;
+  featured?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  sku?: T;
+  category?: T;
+  brand?: T;
+  tagline?: T;
+  description?: T;
+  price?: T;
+  previousPrice?: T;
+  availability?: T;
+  stock?: T;
+  featured?: T;
+  visualTheme?: T;
+  mainImage?: T;
+  gallery?: T;
+  colors?:
+    | T
+    | {
+        name?: T;
+        hex?: T;
+        id?: T;
+      };
+  models?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  highlights?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  specifications?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  warrantyNote?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  customerName?: T;
+  email?: T;
+  phone?: T;
+  address?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        quantity?: T;
+        unitPrice?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  shipping?: T;
+  total?: T;
+  paymentMethod?: T;
+  status?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "service-requests_select".
+ */
+export interface ServiceRequestsSelect<T extends boolean = true> {
+  requestNumber?: T;
+  fullName?: T;
+  phone?: T;
+  email?: T;
+  deviceType?: T;
+  brandModel?: T;
+  service?: T;
+  problemDescription?: T;
+  attentionMode?: T;
+  preferredDate?: T;
+  attachments?: T;
+  status?: T;
+  internalNotes?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -594,7 +888,8 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'admins' | 'media' | 'folders' | 'tags';
+    relatedCollection:
+      'admins' | 'media' | 'folders' | 'tags' | 'categories' | 'products' | 'orders' | 'service-requests';
     where?:
       | {
           [k: string]: unknown;
@@ -616,7 +911,8 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('admins' | 'media' | 'folders' | 'tags')[] | null;
+    excludedCollections?:
+      ('admins' | 'media' | 'folders' | 'tags' | 'categories' | 'products' | 'orders' | 'service-requests')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
